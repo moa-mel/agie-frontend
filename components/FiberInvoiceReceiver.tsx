@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-/** Transitional external receiver invoice entry, until custodial ledger withdrawals exist. */
+/** External receiver invoice entry; no wallet SDK or authentication. */
 type Props = {
   amount: number;
   label: string;
@@ -22,7 +22,7 @@ export default function FiberInvoiceReceiver({ amount, label, onInvoice }: Props
     setBusy(true);
     try {
       const value = invoice.trim();
-      if (!value.startsWith("fibt1")) throw new Error("Provide a Fiber testnet invoice (fibt1…).");
+      if (!value.startsWith("fibt")) throw new Error("Provide a Fiber testnet invoice (fibt…).");
       await onInvoice(value);
       setDone(true);
     } catch (cause) {
@@ -37,9 +37,7 @@ export default function FiberInvoiceReceiver({ amount, label, onInvoice }: Props
       <p className="font-bold">{label}</p>
       <p className="text-xs text-[#627865]">{amount.toLocaleString()} shannons · Fiber testnet</p>
       <p className="text-sm leading-6 text-[#627865]">
-        Transitional flow: create an invoice for the exact amount in a separate
-        receiving Fiber wallet and paste it here. Agie does not yet support
-        walletless loan disbursements or ledger-backed merchant withdrawals.
+        Create a fresh invoice for the exact amount in a separate receiving Fiber node or wallet and paste it here. Agie queues the payment without accessing your private key.
       </p>
       <label className="label-a" htmlFor="receiving-invoice">External receiving invoice</label>
       <textarea
@@ -48,12 +46,13 @@ export default function FiberInvoiceReceiver({ amount, label, onInvoice }: Props
         required
         value={invoice}
         onChange={(event) => setInvoice(event.target.value)}
-        placeholder="fibt1…"
+        placeholder="fibt…"
       />
       <button disabled={busy || done} className="btn-a w-full" type="submit">
-        {busy ? "Submitting…" : done ? "Invoice submitted" : "Submit receiving invoice"}
+        {busy ? "Submitting…" : done ? "Transfer queued" : "Submit receiving invoice"}
       </button>
       {error && <p role="alert" className="break-all text-sm text-red-700">{error}</p>}
     </form>
   );
 }
+
