@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import Link from "next/link";
 import {QRCodeSVG} from "qrcode.react";
 import {api,type Sale} from "../lib/api";
@@ -7,10 +7,11 @@ import {api,type Sale} from "../lib/api";
 /** Receiver invoices come from the Agie testnet operator node, NOT from a client claim. */
 export default function OperatorCheckout({initial}:{initial:Sale}) {
  const [sale,S]=useState(initial),[busy,B]=useState(false),[error,E]=useState("");
+ useEffect(()=>{S(initial)},[initial]);
  const token=()=>localStorage.getItem("agie-token")||"";
  async function call(action:string){B(true);E("");try{
   if(action==="checkout") S(await api<Sale>(action,{id:sale.id},token()));
-  else {const result=await api<{sale:Sale}>("payment",{id:sale.id},token());S(result.sale);}
+  else {const result=await api<{sale?:Sale;verified?:boolean;status?:string}>("payment",{id:sale.id},token());S(result.sale || await api<Sale>("receipt",{id:sale.id}));}
  }catch(err){E(String(err))}finally{B(false)}}
  return <section className="mt-6 rounded-3xl border border-[#dfe9dc] bg-[#f1f7ee] p-5 space-y-4 min-w-0">
   <h3 className="font-bold text-lg">Fiber sale checkout</h3>
@@ -26,3 +27,4 @@ export default function OperatorCheckout({initial}:{initial:Sale}) {
   {error&&<p role="alert" className="text-sm text-red-700 break-words">{error}</p>}
  </section>
 }
+
