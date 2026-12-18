@@ -1,3 +1,48 @@
-"use client";
-import Link from 'next/link';import {useEffect,useState} from 'react';import {api,Dashboard} from '../../../lib/api';
-export default function Pool(){const [d,D]=useState<Dashboard|null>(null),[error,E]=useState('');useEffect(()=>{let t=localStorage.getItem('agie-token');if(t)api<Dashboard>('dashboard',{},t).then(D).catch(x=>E(String(x)));else E('Register or open a workspace first.')},[]);return <main className="dash-bg"><div className="container-a py-12"><Link href="/dashboard" className="eyebrow">← Back to dashboard</Link><h1 className="heading mt-5">Working capital <span className="text-[#77a96e]">ledger.</span></h1><p className="muted max-w-xl mt-4 leading-7">Review loan records from the testnet clearing workflow. Agie uses an operator-managed Fiber wallet and is not a decentralized lending vault.</p>{error&&<p className="text-red-700 mt-5">{error}</p>}<div className="grid md:grid-cols-3 gap-4 mt-10">{[['Loan requests',d?.loans.filter(l=>l.status==='requested').length??'—'],['Approved loans',d?.loans.filter(l=>l.status==='approved').length??'—'],['Funded loans',d?.loans.filter(l=>l.status==='active'||l.status==='repaid').length??'—']].map(x=><div className="surface p-7" key={String(x[0])}><p className="eyebrow">{x[0]}</p><p className="text-3xl font-bold mt-5">{x[1]}</p></div>)}</div><div className="surface p-7 mt-7"><h2 className="text-xl font-bold">Recorded applications</h2><Link href="/dashboard/capital" className="btn-a btn-soft mt-5 inline-flex">Open financing and repayment portal ↗</Link>{d?.loans.map(l=><div key={l.id} className="flex flex-wrap justify-between gap-3 border-b py-5 text-sm"><div><p className="font-bold">{l.purpose}</p><p className="muted">{l.amount.toLocaleString()} shannons</p></div><span className="chip">{l.status}</span></div>)}{!d?.loans.length&&<p className="muted mt-6">No applications to show yet.</p>}</div></div></main>}
+'use client';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { api, type Dashboard } from '../../../lib/api';
+import { formatCkb, loanStatusLabel } from '../../../lib/finance-display';
+import LoanRepaymentProgress, { LoanPortfolioSummary } from '../../../components/LoanRepaymentProgress';
+
+export default function Pool() {
+  const [data, setData] = useState<Dashboard | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let alive = true, working = false;
+    async function poll() {
+      if (!alive || working) return;
+      const token = localStorage.getItem('agie-token');
+      if (!token) { setError('Register or open a workspace first.'); return; }
+      working = true;
+      try {
+        const next = await api<Dashboard>('dashboard', {}, token);
+        if (alive) { setData(next); setError(''); }
+      } catch (err) { if (alive) setError(String(err)); }
+      finally { working = false; }
+    }
+    void poll();
+    const timer = setInterval(poll, 5000);
+    return () => { alive = false; clearInterval(timer); };
+  }, []);
+  return <main className="dash-bg"><div className="container-a max-w-5xl py-12 space-y-7">
+    <div className="flex flex-wrap gap-4"><Link href="/dashboard" className="eyebrow">← Back to dashboard</Link><Link href="/dashboard/funds#withdrawal-history" className="text-sm font-bold text-[#608d6b]">Withdrawal history ↗</Link></div>
+    <header><h1 className="heading">Working capital <span className="text-[#77a96e]">ledger.</span></h1><p className="muted max-w-xl mt-4 leading-7">Review your testnet loan records, retained repayments and outstanding principal.</p></header>
+    {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
+    {!data ? <p className="surface p-6 text-sm muted">Loading loan records…</p> : <>
+      <LoanPortfolioSummary loans={data.loans}/>
+      <div className="grid md:grid-cols-3 gap-4">
+        {[['Loan requests', data.loans.filter(l => l.status === 'requested').length], ['Approved loans', data.loans.filter(l => l.status === 'approved').length], ['Funded loans', data.loans.filter(l => l.status === 'active' || l.status === 'repaid').length]].map(([label, value]) =>
+          <div className="surface p-6" key={String(label)}><p className="eyebrow">{label}</p><p className="text-3xl font-bold mt-3">{value}</p></div>)}
+      </div>
+      <section className="surface p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Recorded loans</h2><Link href="/dashboard/capital" className="btn-a btn-soft">Financing portal ↗</Link></div>
+        {data.loans.map(loan => <article key={loan.id} className="rounded-2xl border border-[#e5eee1] p-4 space-y-4">
+          <div className="flex flex-wrap justify-between gap-3"><div><p className="font-bold">{loan.purpose}</p><p className="muted text-xs mt-1">Loan {loan.id.slice(0, 8)} · {formatCkb(loan.amount)}</p></div><span className="chip">{loanStatusLabel(loan)}</span></div>
+          <LoanRepaymentProgress loan={loan}/>
+        </article>)}
+        {!data.loans.length && <p className="text-sm muted">No loan records yet.</p>}
+      </section>
+    </>}
+  </div></main>;
+}
