@@ -7,14 +7,4 @@
 @media(max-width:767px){.container-a{padding-left:18px;padding-right:18px}.display{font-size:56px}.heading{font-size:36px}.mobile-scroll{overflow:auto}.dash-grid{display:block!important}.desktop-sidebar{display:none!important}}
 
 /* Fiber SDK styling, scoped so payment content never spills outside its card */
-.agie-fiber-widget,.agie-fiber-widget *{box-sizing:border-box;min-width:0;max-width:100%;}
-.agie-fiber-widget{overflow:hidden;overflow-wrap:anywhere;}
-.agie-fiber-widget p,.agie-fiber-widget span,.agie-fiber-widget code,.agie-fiber-widget pre,.agie-fiber-widget div{overflow-wrap:anywhere;word-break:break-word;}
-.agie-fiber-widget pre{white-space:pre-wrap;overflow:auto;}
-.agie-fiber-widget button{display:inline-flex;align-items:center;justify-content:center;margin:4px;gap:8px;padding:11px 17px!important;min-height:42px;border-radius:12px!important;border:1px solid #286448!important;background:#286448!important;color:#fff!important;font-size:13px;font-weight:700;line-height:1.35;cursor:pointer;}
-.agie-fiber-widget button:hover:not(:disabled){background:#1a4832!important;}
-.agie-fiber-widget button:disabled{opacity:.45;cursor:not-allowed;}
-.agie-fiber-widget input,.agie-fiber-widget textarea{display:block;width:100%;min-height:42px;padding:12px!important;border:1px solid #d6e3d5!important;border-radius:12px!important;background:#fbfdf9!important;outline:none;}
-.agie-fiber-widget input:focus,.agie-fiber-widget textarea:focus{border-color:#43864d!important;box-shadow:0 0 0 3px #e2efe0;}
-.agie-fiber-widget [role=alert]{color:#9a2b26;background:#fff2f0;border-radius:12px;padding:12px;}
-@media(max-width:640px){.agie-fiber-widget button{margin:3px;padding:11px 13px!important}}
+
