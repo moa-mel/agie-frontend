@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import {useEffect,useState,useCallback} from 'react';
 import {useRouter} from 'next/navigation';
+import DemoCreditClaim from "../../components/DemoCreditClaim";
 import {api,b64,displayExact,type CustomerDashboard,type Sale,type ManagedPayment} from '../../lib/api';
 import {getCustomerIdentity} from '../../lib/customer-key';
 import ReceiptAnchorStatus from '../../components/ReceiptAnchorStatus';
@@ -39,6 +40,7 @@ export default function CustomerPage(){
   return <article key={s.id} className="surface p-6 space-y-4"><div className="flex flex-wrap justify-between gap-3"><div><h3 className="font-bold text-lg">{s.description}</h3><p className="text-sm muted">{s.method==='fiber'?'Fiber':'Cash'}</p></div><div className="text-right"><p className="font-bold">{displayExact(String(s.amount))}</p><span className="chip">{s.method==='cash'?'Cash attestation':s.paid?'Receiver verified':'Awaiting payment'}</span></div></div>
   {payable&&<button className="btn-a" disabled={busy||!data.enabled||BigInt(data.available_shannons)<BigInt(s.amount)} onClick={()=>pay(s)}>Pay {ckb(String(s.amount))}</button>}
   {s.method==='fiber'&&!s.paid&&!s.invoice&&<p className="text-sm muted">Ask the merchant to create the secure Fiber invoice.</p>}
+  <DemoCreditClaim onClaim={refresh} />
   {payable&&data.enabled&&BigInt(data.available_shannons)<BigInt(s.amount)&&<p className="text-sm text-amber-800">Insufficient managed balance. Ask the operator to provision backed testnet credit.</p>}
   {j&&<div className="rounded-xl border p-4 text-sm space-y-2"><strong>{labels[j.state]}</strong><p className="muted">{j.note||'Waiting for background worker.'}</p><p className="text-xs break-all">{j.payment_hash}</p>{j.state==='queued'&&<button className="btn-a btn-soft" disabled={busy} onClick={()=>act(()=>api('cancel_managed',{id:j.id},token()),'Unsent payment cancelled')}>Cancel unsent payment</button>}{['failed','cancelled'].includes(j.state)&&!s.paid&&<p className="text-amber-800">If you want another managed attempt, ask the merchant for a new sale and invoice. Do not retry an uncertain payment.</p>}</div>}
   {confirmable&&<button className="btn-a btn-soft" disabled={busy} onClick={()=>confirm(s)}>Confirm receipt ✓</button>}{s.signature&&<p className="font-semibold text-green-800">✓ Receipt signature recorded</p>}

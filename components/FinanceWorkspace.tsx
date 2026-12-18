@@ -6,6 +6,8 @@ import ManagedLoanFunding from "./ManagedLoanFunding";
 import LoanRepaymentProgress, { LoanPortfolioSummary } from "./LoanRepaymentProgress";
 import { formatCkb, formatShannons, loanStatusLabel } from "../lib/finance-display";
 import { api, Dashboard, Loan } from "../lib/api";
+import DemoCreditClaim from "./DemoCreditClaim";
+
 const FiberInvoiceReceiver = dynamic(() => import("./FiberInvoiceReceiver"), { ssr: false });
 const CustomerFiberPay = dynamic(() => import("./CustomerFiberPay"), { ssr: false });
 type LoanResponse = { loan: Loan; paid?: boolean; settled?: boolean; status?: string };
@@ -28,6 +30,9 @@ export default function FinanceWorkspace() {
     {(error || message) && <div className={'rounded-2xl border p-4 text-sm break-all ' + (error ? 'bg-red-50 text-red-800' : 'bg-[#eff7e9] text-[#2d6d41]')}>{error || message}</div>}
     {data && <div className="grid gap-4 sm:grid-cols-3">{[['Role', role], ['Trust indicator', String(data.credit.score)], ['Verified sales', String(data.credit.count)]].map(([k, v]) => <div className="surface p-6" key={k}><p className="eyebrow">{k}</p><h3 className="mt-4 text-2xl font-bold">{v}</h3></div>)}</div>}
     {data && <LoanPortfolioSummary loans={loans} />}
+    {role === "lender" && (
+      <DemoCreditClaim onClaim={refresh} />
+    )}
     {role === 'merchant' && <form className="surface p-6 space-y-4" onSubmit={e => { e.preventDefault(); act('loan', { amount, purpose }).catch(() => { }) }}><h2 className="text-xl font-bold">Request financing</h2><label className="label-a">Amount (shannons)<input className="input-a mt-2" type="number" value={amount} onChange={e => A(e.target.value)} min="1" required /></label><label className="label-a">Business purpose<input className="input-a mt-2" value={purpose} onChange={e => P(e.target.value)} required /></label><p className="text-xs muted">Only eligible when you have settled Fiber sale volume. Cash receipts cannot increase your borrowing limit.</p><button disabled={busy} className="btn-a">Request a loan</button></form>}
     <div className="space-y-5">{loans.map(loan => <article className="surface p-6 space-y-4" key={loan.id}>
       <div className="flex flex-wrap justify-between gap-3"><div><p className="eyebrow">Loan {loan.id.slice(0, 8)}</p><h2 className="text-xl font-bold mt-2">{loan.purpose}</h2><p className="muted text-sm">{formatCkb(loan.amount)} · {formatShannons(loan.amount)}</p></div><span className="chip">{loanStatusLabel(loan)}</span></div>
